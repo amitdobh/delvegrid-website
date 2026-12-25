@@ -10,7 +10,7 @@ import sys
 import zipfile
 
 # Contact form: paste your access key from web3forms.com between the quotes.
-FORM_KEY = ""
+FORM_KEY = "40cb2245-6b18-4799-923e-356020f46bec"
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(ROOT, "dist")

@@ -12,6 +12,11 @@ import zipfile
 # Contact form: paste your access key from web3forms.com between the quotes.
 FORM_KEY = "40cb2245-6b18-4799-923e-356020f46bec"
 
+# Chat assistant (Cloudflare AI Search): paste both addresses between the quotes.
+# Leave them empty to turn the chat bubble off.
+CHAT_API = "https://00fd5347-0b9a-43d5-985e-77056a77c6e9.search.ai.cloudflare.com/"
+CHAT_SCRIPT = "https://00fd5347-0b9a-43d5-985e-77056a77c6e9.search.ai.cloudflare.com/assets/v0.0.40/search-snippet.es.js"
+
 ROOT = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(ROOT, "dist")
 NEEDED = ["index.html", "contact.html", "css/site.css", "js/site.js"]
@@ -51,5 +56,24 @@ if key:
             f.write(code)
 elif EMPTY_KEY in code:
     print("NOTE: the contact form has no key yet, so it cannot send messages.")
+
+chat_api = CHAT_API.strip()
+chat_script = CHAT_SCRIPT.strip()
+if chat_api or chat_script:
+    for name, value in (("CHAT_API", chat_api), ("CHAT_SCRIPT", chat_script)):
+        if not value.startswith("https://") or any(c in value for c in "\"'<> "):
+            stop(name + " must be a full https:// address with nothing else around it.")
+    snippet = ('<script type="module" src="' + chat_script + '"></script>\n'
+               '<chat-bubble-snippet api-url="' + chat_api + '"></chat-bubble-snippet>\n')
+    added = 0
+    for page in glob.glob(os.path.join(OUT, "**", "*.html"), recursive=True):
+        with open(page, encoding="utf-8") as f:
+            html = f.read()
+        if "<chat-bubble-snippet" in html or "</body>" not in html:
+            continue
+        with open(page, "w", encoding="utf-8") as f:
+            f.write(html.replace("</body>", snippet + "</body>", 1))
+        added += 1
+    print("Chat assistant added to", added, "pages")
 
 print("Published", len(files), "files from", os.path.basename(zips[0]))
